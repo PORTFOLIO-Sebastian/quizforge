@@ -1,8 +1,5 @@
 <script setup lang="ts">
-import { useGameStore } from '../stores/gameStore'
 import { PhSpinnerGap } from '@phosphor-icons/vue'
-
-const game = useGameStore()
 </script>
 
 <template>
