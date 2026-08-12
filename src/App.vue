@@ -10,8 +10,8 @@ const game = useGameStore()
 </script>
 
 <template>
-  <main class="min-h-screen flex items-center justify-center p-4">
-    <div class="w-full max-w-4xl relative">
+  <main class="min-h-screen flex items-center justify-center p-4 relative pb-20">
+    <div class="w-full max-w-4xl relative z-10">
       <!-- Title -->
       <header class="text-center mb-8">
         <h1 
@@ -34,6 +34,12 @@ const game = useGameStore()
         <ResultsSummary v-else-if="game.state.status === 'finished'" />
       </Transition>
     </div>
+
+    <!-- Footer -->
+    <footer class="absolute bottom-4 left-0 w-full text-center px-4 text-forge-text-muted text-xs opacity-70 hover:opacity-100 transition-opacity">
+      <p class="mb-1 font-bold">© {{ new Date().getFullYear() }} Este producto es parte del portafolio de Javier Sebastian.</p>
+      <p>This product is part of Javier Sebastian's portfolio.</p>
+    </footer>
   </main>
 </template>
 

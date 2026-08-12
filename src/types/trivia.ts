@@ -14,6 +14,7 @@ export interface GameConfig {
   difficulty?: 'easy' | 'medium' | 'hard' | '';
   type?: 'multiple' | 'boolean' | '';
   secondsPerQuestion: number;
+  language?: 'en' | 'es';
 }
 
 export interface GameState {

@@ -5,6 +5,7 @@ import { useTimer } from '../composables/useTimer'
 import ProgressBar from './ProgressBar.vue'
 import TimerRing from './TimerRing.vue'
 import AnswerOption from './AnswerOption.vue'
+import { PhX } from '@phosphor-icons/vue'
 
 const game = useGameStore()
 const timer = useTimer()
@@ -13,6 +14,7 @@ const timeLeft = timer.timeLeft
 const question = computed(() => game.currentQuestion)
 const selectedAnswer = ref<string | null>(null)
 const isShowingFeedback = ref(false)
+const showCancelConfirm = ref(false)
 const questionText = ref<HTMLElement | null>(null)
 
 function startRound() {
@@ -82,7 +84,17 @@ function getOptionState(option: string) {
 </script>
 
 <template>
-  <div v-if="question" class="w-full flex flex-col items-center">
+  <div v-if="question" class="w-full flex flex-col items-center relative">
+    
+    <!-- Cancel Button -->
+    <button 
+      @click="showCancelConfirm = true" 
+      class="self-start mb-4 text-forge-text-muted hover:text-forge-timer-danger transition-colors flex items-center gap-2 font-bold uppercase tracking-wider text-sm"
+      aria-label="Cancelar partida"
+    >
+      <PhX weight="bold" class="w-5 h-5" /> Abandonar
+    </button>
+
     <ProgressBar />
     
     <div class="w-full flex flex-col md:flex-row gap-8 items-center md:items-stretch mt-4 md:mt-8">
@@ -139,6 +151,29 @@ function getOptionState(option: string) {
         </div>
       </div>
 
+    </div>
+
+    <!-- Non-blocking Cancel Modal -->
+    <div v-if="showCancelConfirm" class="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+      <div class="brutalist-card bg-forge-surface max-w-sm w-full text-center border-forge-timer-danger shadow-[8px_8px_0px_var(--color-forge-timer-danger)]">
+        <h3 class="text-2xl font-bold mb-2 uppercase text-forge-timer-danger">¿Rendirse?</h3>
+        <p class="text-forge-text-muted mb-8 font-bold">¡El reloj sigue corriendo!</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <button 
+            @click="showCancelConfirm = false" 
+            class="brutalist-btn flex-1 bg-forge-bg text-forge-text"
+          >
+            Volver al juego
+          </button>
+          <button 
+            @click="game.resetGame()" 
+            class="brutalist-btn flex-1 !bg-forge-timer-danger !text-white !border-forge-timer-danger" 
+            style="box-shadow: 4px 4px 0px var(--color-forge-text);"
+          >
+            Salir
+          </button>
+        </div>
+      </div>
     </div>
   </div>
 </template>
