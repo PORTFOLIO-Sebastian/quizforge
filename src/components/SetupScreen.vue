@@ -13,7 +13,8 @@ const config = ref({
   category: '' as string | number,
   difficulty: '' as 'easy' | 'medium' | 'hard' | '',
   type: '' as 'multiple' | 'boolean' | '',
-  secondsPerQuestion: 15
+  secondsPerQuestion: 15,
+  language: (localStorage.getItem('quizforge-lang') || 'es') as 'en' | 'es'
 })
 
 onMounted(async () => {
@@ -25,6 +26,7 @@ onMounted(async () => {
 })
 
 function start() {
+  localStorage.setItem('quizforge-lang', config.value.language)
   game.startGame({
     ...config.value,
     category: config.value.category ? Number(config.value.category) : undefined,
@@ -92,6 +94,19 @@ function start() {
           </select>
           <PhCaretDown class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
+      </div>
+
+      <!-- Language -->
+      <div class="flex flex-col">
+        <label for="language" class="text-sm font-bold uppercase mb-2">Idioma de las preguntas</label>
+        <div class="relative">
+          <select id="language" v-model="config.language" class="w-full appearance-none bg-forge-bg border-2 border-forge-text p-3 font-bold text-forge-text focus:outline-none focus:border-forge-accent cursor-pointer">
+            <option value="es">🇪🇸 Español (Traducido)</option>
+            <option value="en">🇺🇸 Inglés (Original)</option>
+          </select>
+          <PhCaretDown class="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+        </div>
+        <span v-if="config.language === 'es'" class="text-xs text-forge-timer-warn mt-2">La traducción automática puede demorar 1-2 segundos.</span>
       </div>
 
       <button type="submit" class="brutalist-btn w-full flex items-center justify-center gap-2 mt-8">

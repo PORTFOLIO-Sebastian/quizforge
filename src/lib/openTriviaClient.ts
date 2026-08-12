@@ -61,6 +61,49 @@ function mapRawQuestion(raw: OpenTriviaRawQuestion): TriviaQuestion {
   }
 }
 
+async function translateQuestions(questions: TriviaQuestion[]): Promise<TriviaQuestion[]> {
+  const promises = questions.map(async (q) => {
+    // Combine question and options with a delimiter to minimize API calls
+    const delimiter = ' ||| '
+    const combined = [q.question, ...q.options].join(delimiter)
+    
+    try {
+      const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(combined)}&langpair=en|es`
+      const res = await fetch(url)
+      const data = await res.json()
+      
+      if (!data.responseData || !data.responseData.translatedText) {
+        return q
+      }
+
+      const translatedText = data.responseData.translatedText
+      const parts = translatedText.split('|||').map((s: string) => s.trim())
+      
+      // If the delimiter was lost or mangled during translation, fallback to English for safety
+      if (parts.length !== q.options.length + 1) {
+        console.warn('Translation delimiter mangled, falling back to English', q.id)
+        return q
+      }
+
+      const tQuestion = parts[0]
+      const tOptions = parts.slice(1)
+      const correctIndex = q.options.indexOf(q.correctAnswer)
+
+      return {
+        ...q,
+        question: tQuestion,
+        options: tOptions,
+        correctAnswer: tOptions[correctIndex]
+      }
+    } catch (e) {
+      console.error('Translation failed', e)
+      return q // Fallback to English
+    }
+  })
+
+  return Promise.all(promises)
+}
+
 export async function fetchQuestions(config: GameConfig): Promise<TriviaQuestion[]> {
   if (!sessionToken) {
     await requestToken()
@@ -84,7 +127,11 @@ export async function fetchQuestions(config: GameConfig): Promise<TriviaQuestion
   // 4: Token Empty (needs reset)
   
   if (data.response_code === 0) {
-    return data.results.map(mapRawQuestion)
+    const questions = data.results.map(mapRawQuestion)
+    if (config.language === 'es') {
+      return await translateQuestions(questions)
+    }
+    return questions
   }
 
   if (data.response_code === 4 || data.response_code === 3) {
